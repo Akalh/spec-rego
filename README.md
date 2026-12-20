@@ -1,3 +1,7 @@
+![make.fun](https://make.fun/badge/desk-spec-rego-20261218.svg)
+![rank](https://make.fun/badge/desk-spec-rego-20261218/Akalh/spec-rego/rank.svg)
+![reward](https://make.fun/badge/desk-spec-rego-20261218/Akalh/spec-rego/reward.svg)
+
 # spec-rego: Rego in JavaScript, built to a design
 
 An open effort to write Rego, the policy language of the Open Policy Agent, again in plain JavaScript (ES modules for
@@ -81,3 +85,5 @@ the hidden cases go there.
 No I/O, no clock, no randomness: `http.send`, `time.now_ns`, `rand.intn`, `uuid.*`, `net.lookup_ip_addr`,
 `opa.runtime`, `print` and `trace` have no leaf, nor do GraphQL, X.509, public-key JWT, YAML, JSON Schema, Go
 templates, `rego.parse_module` and the deprecated builtins. DESIGN.md "Out of scope" lists every one.
+![make.fun](https://make.fun/badge/desk-spec-rego-20261218.svg)
+
