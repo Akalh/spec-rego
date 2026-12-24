@@ -33,6 +33,16 @@ test('is_valid accepts strict SemVer and refuses the rest without throwing', () 
   is('semver.is_valid("1.2.3-alpha.01")', 'false');
   is('semver.is_valid("1.2.3-")', 'false');
   is('semver.is_valid("1.2.3+")', 'false');
+  // OPA's internal/semver Parse trims one leading "v" and stores core parts as int64.
+  is('semver.is_valid("v1.2.3")', 'true');
+  is('semver.is_valid("v1.1.12-rc1+foo")', 'true');
+  is('semver.is_valid("V1.2.3")', 'false');
+  is('semver.is_valid("vv1.2.3")', 'false');
+  is('semver.is_valid("v01.2.3")', 'false');
+  is('semver.is_valid("9223372036854775807.0.0")', 'true');
+  is('semver.is_valid("9223372036854775808.0.0")', 'false');
+  is('semver.is_valid("1.9223372036854775808.0")', 'false');
+  is('semver.is_valid("1.0.9223372036854775808")', 'false');
 });
 
 test('compare orders by SemVer precedence, build metadata ignored', () => {
@@ -45,6 +55,9 @@ test('compare orders by SemVer precedence, build metadata ignored', () => {
   is('semver.compare("1.0.0-alpha.1", "1.0.0-alpha.beta")', '-1');
   is('semver.compare("1.0.0-beta.2", "1.0.0-beta.11")', '-1');
   is('semver.compare("1.0.0-rc.1", "1.0.0")', '-1');
+  is('semver.compare("v1.2.3", "1.2.3")', '0');
+  is('semver.compare("v2.0.0", "v1.0.0")', '1');
+  is('semver.compare("9223372036854775807.0.0", "9223372036854775806.0.0")', '1');
 });
 
 test('compare refuses an invalid operand, naming it', () => {
