@@ -1,7 +1,8 @@
 // L081-semver: semver.is_valid, semver.compare. Its row is in DESIGN.md "Leaves".
 //
-// Strict Semantic Versioning 2.0.0, as OPA v1.23.0 checks it: three numeric core parts with no
-// leading zeroes, an optional pre-release of dot-separated identifiers (numeric ones without
+// Strict Semantic Versioning 2.0.0, as OPA v1.23.0 checks it (internal/semver Parse): an optional
+// leading "v" is trimmed, then three numeric core parts with no leading zeroes and each fitting
+// int64, an optional pre-release of dot-separated identifiers (numeric ones without
 // leading zeroes, alphanumeric ones of [0-9A-Za-z-]), and optional build metadata of dot-separated
 // [0-9A-Za-z-] identifiers (leading zeroes allowed, ignored when comparing). semver.is_valid
 // answers false for a non-string too, never throwing; semver.compare throws eval_builtin_error
@@ -18,14 +19,18 @@ import { isString } from '../core/value.js';
 const CORE = '(0|[1-9]\\d*)';
 const PRE_ID = '(?:0|[1-9]\\d*|\\d*[A-Za-z-][0-9A-Za-z-]*)';
 const SEMVER = new RegExp(
-  `^${CORE}\\.${CORE}\\.${CORE}(?:-(${PRE_ID}(?:\\.${PRE_ID})*))?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$`,
+  `^v?${CORE}\\.${CORE}\\.${CORE}(?:-(${PRE_ID}(?:\\.${PRE_ID})*))?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$`,
 );
+
+const INT64_MAX = 9223372036854775807n;
 
 /** The parsed SemVer {core: [BigInt, BigInt, BigInt], pre: [identifier]} of `text`, or null. */
 function parse(text) {
   const m = SEMVER.exec(text);
   if (m === null) return null;
-  return { core: [BigInt(m[1]), BigInt(m[2]), BigInt(m[3])], pre: m[4] === undefined ? null : m[4].split('.') };
+  const core = [BigInt(m[1]), BigInt(m[2]), BigInt(m[3])];
+  if (core.some((part) => part > INT64_MAX)) return null;
+  return { core, pre: m[4] === undefined ? null : m[4].split('.') };
 }
 
 const NUMERIC = /^\d+$/;
